@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Se você utilizar estes dados, cite o conjunto de dados no Zenodo (doi.org/10.5281/zenodo.24694195) e esta galeria de visualização."
+title: "Banco de Projetos - Pesquisa Efemeridade e auto-organização: design paramétrico na concepção de equipamentos públicos temporários (galeria de visualização)"
+type: dataset
+version: 1.0.0
+date-released: 2026-11-30
+authors:
+  - family-names: Nunes
+    given-names: Caio Muniz
+    affiliation: "Instituto de Arquitetura e Urbanismo, Universidade de São Paulo"
+abstract: "Galeria de visualização, com imagens e ficha completa de cada projeto, do Banco de Projetos da pesquisa Efemeridade e auto-organização: design paramétrico na concepção de equipamentos públicos temporários. Os dados tabulares estão depositados em doi.org/10.5281/zenodo.24694195. As imagens pertencem aos respectivos autores dos projetos, identificados e vinculados pelo link de cada projeto."
+keywords:
+  - design paramétrico
+  - fabricação digital
+  - pavilhões
+  - equipamentos públicos temporários
+  - arquitetura efêmera
+license: CC-BY-4.0
+url: "https://caiomnunes.github.io/banco-projetos-efemeridade/"
+repository-code: "https://github.com/caiomnunes/banco-projetos-efemeridade"
