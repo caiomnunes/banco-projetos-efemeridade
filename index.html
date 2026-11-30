@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco de Projetos – Efemeridade e auto-organização</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1f2328;--mute:#5b636b;--line:#dcd9d0;--acc:#2f5d50}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{padding:28px 20px 18px;max-width:1200px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 6px}
+header p{margin:4px 0;color:var(--mute);font-size:.92rem}
+header a{color:var(--acc)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px}
+.bar-in{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=search],select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=search]{flex:1 1 220px}
+button{font:inherit;cursor:pointer}
+.reset{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+.count{color:var(--mute);font-size:.9rem;margin-left:auto}
+main{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;transition:box-shadow .15s}
+.card:hover,.card:focus-visible{box-shadow:0 4px 16px rgba(0,0,0,.12);outline:none}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e8e6df;display:block}
+.noimg{width:100%;aspect-ratio:4/3;background:#e8e6df;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.85rem}
+.cb{padding:10px 12px 12px}
+.cb h2{font-size:1rem;margin:0 0 3px}
+.cb .m{color:var(--mute);font-size:.84rem}
+.tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:.72rem;background:#e7efe9;color:var(--acc);border-radius:20px;padding:1px 8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px}
+dialog{border:none;border-radius:14px;padding:0;max-width:880px;width:calc(100% - 24px);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:2}
+.dh h2{margin:0;font-size:1.15rem;flex:1}
+.x{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px}
+.db{padding:16px}
+.db img{width:100%;max-height:60vh;object-fit:contain;background:#e8e6df;border-radius:8px}
+dl{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:6px 14px;margin:16px 0 0}
+dt{font-weight:600;font-size:.82rem;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+dd a{color:var(--acc)}
+.nav{display:flex;justify-content:space-between;padding:0 16px 16px}
+footer{max-width:1200px;margin:0 auto;padding:10px 20px 40px;color:var(--mute);font-size:.85rem}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Banco de Projetos</h1>
+  <p>Pesquisa “Efemeridade e auto-organização: design paramétrico na concepção de equipamentos públicos temporários”</p>
+  <p>Galeria de visualização do conjunto de dados. Os dados arquivados e citáveis estão no Zenodo:
+     <a href="https://doi.org/10.5281/zenodo.24694195">doi.org/10.5281/zenodo.24694195</a> · Licença
+     <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>.</p>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <input type="search" id="q" placeholder="Buscar por nome, cidade, responsável, sistema construtivo…" aria-label="Buscar">
+  <select id="f-ref" aria-label="Referência geopolítica"></select>
+  <select id="f-tmp" aria-label="Temporalidade"></select>
+  <select id="f-mod" aria-label="Modalidade de construção"></select>
+  <select id="f-par" aria-label="Modelagem paramétrica"></select>
+  <select id="f-fab" aria-label="Fabricação digital"></select>
+  <select id="f-ord" aria-label="Ordenar">
+    <option value="orig">Ordem da planilha</option>
+    <option value="nome">Nome (A–Z)</option>
+    <option value="ano">Ano (mais antigo)</option>
+    <option value="anod">Ano (mais recente)</option>
+  </select>
+  <button class="reset" id="reset">Limpar</button>
+  <span class="count" id="count"></span>
+</div></div>
+
+<main id="grid"></main>
+
+<dialog id="dlg">
+  <div class="dh"><h2 id="dt"></h2><button class="x" id="close" aria-label="Fechar">Fechar ✕</button></div>
+  <div class="db" id="dbody"></div>
+  <div class="nav"><button class="x" id="prev">← Anterior</button><button class="x" id="next">Próximo →</button></div>
+</dialog>
+
+<footer>Como citar: use o DOI do conjunto de dados acima. Esta página é uma visualização do conteúdo do registro.</footer>
+
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const FILTROS=[
+  ['f-ref','REFERÊNCIA GEOPOLÍTICA','Referência geopolítica'],
+  ['f-tmp','TEMPORALIDADE','Temporalidade'],
+  ['f-mod','MODALIDADE DE CONSTRUÇÃO','Modalidade'],
+  ['f-par','MODELAGEM PARAMÉTRICA','Modelagem paramétrica'],
+  ['f-fab','FABRICAÇÃO DIGITAL','Fabricação digital']
+];
+const valores=(campo)=>{const s=new Set();PROJETOS.forEach(p=>(p[campo]||'').split(',').forEach(v=>{v=v.trim();if(v&&v.length<40)s.add(v)}));return [...s].sort((a,b)=>a.localeCompare(b,'pt'))};
+FILTROS.forEach(([id,campo,rot])=>{
+  const el=$('#'+id);
+  el.innerHTML='<option value="">'+rot+': todos</option>'+valores(campo).map(v=>`<option>${v}</option>`).join('');
+  el.addEventListener('change',render);
+});
+$('#q').addEventListener('input',render);
+$('#f-ord').addEventListener('change',render);
+$('#reset').onclick=()=>{$('#q').value='';FILTROS.forEach(f=>$('#'+f[0]).value='');$('#f-ord').value='orig';render()};
+
+const norm=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lista=[],atual=-1;
+
+function filtrar(){
+  const q=norm($('#q').value);
+  let r=PROJETOS.map((p,i)=>({p,i})).filter(({p})=>{
+    if(q && !norm(Object.entries(p).filter(([k])=>k[0]!=='_').map(e=>e[1]).join(' ')).includes(q)) return false;
+    return FILTROS.every(([id,campo])=>{const v=$('#'+id).value;return !v||(p[campo]||'').split(',').map(x=>x.trim()).includes(v)});
+  });
+  const o=$('#f-ord').value;
+  if(o==='nome') r.sort((a,b)=>a.p.PROJETO.localeCompare(b.p.PROJETO,'pt'));
+  if(o==='ano') r.sort((a,b)=>(+a.p.ANO||0)-(+b.p.ANO||0));
+  if(o==='anod') r.sort((a,b)=>(+b.p.ANO||0)-(+a.p.ANO||0));
+  return r;
+}
+function render(){
+  lista=filtrar();
+  $('#count').textContent=lista.length+' de '+PROJETOS.length+' projetos';
+  $('#grid').innerHTML=lista.length?lista.map(({p},n)=>`
+   <button class="card" data-n="${n}">
+     ${p._img?`<img loading="lazy" src="${p._img}" alt="${esc(p.PROJETO)}">`:'<div class="noimg">sem imagem</div>'}
+     <div class="cb"><h2>${esc(p.PROJETO)}</h2>
+       <div class="m">${esc([p.CIDADE,p['PAÍS']].filter(Boolean).join(', '))}${p.ANO?' · '+esc(p.ANO):''}</div>
+       <div class="tags">${[p.TEMPORALIDADE,p['REFERÊNCIA GEOPOLÍTICA']].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+     </div></button>`).join(''):'<div class="empty">Nenhum projeto encontrado com esses filtros.</div>';
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>abrir(+c.dataset.n));
+}
+function linkar(v){
+  return esc(v).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+}
+function abrir(n){
+  atual=n;const p=lista[n].p;
+  $('#dt').textContent=p.PROJETO;
+  $('#dbody').innerHTML=(p._img?`<img src="${p._img}" alt="${esc(p.PROJETO)}">`:'')+
+    '<dl>'+Object.entries(p).filter(([k])=>k[0]!=='_'&&k!=='PROJETO').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${linkar(v)}</dd>`).join('')+'</dl>';
+  $('#prev').disabled=n===0;$('#next').disabled=n===lista.length-1;
+  const d=$('#dlg'); if(!d.open) d.showModal(); d.scrollTop=0;
+}
+$('#close').onclick=()=>$('#dlg').close();
+$('#prev').onclick=()=>atual>0&&abrir(atual-1);
+$('#next').onclick=()=>atual<lista.length-1&&abrir(atual+1);
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+document.addEventListener('keydown',e=>{if(!$('#dlg').open)return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+render();
+</script>
+</body>
+</html>
